@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作業系統復習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F1F5F4; --surface: #FFFFFF; --ink: #14232A; --ink-2: #4C5E65; --line: #CDD7D5;
+  --accent: #0B6B6B; --accent-soft: #D8EBE8;
+  --shadow: 0 1px 2px rgba(20,35,42,.06), 0 8px 24px rgba(20,35,42,.06);
+  --f-body: "IBM Plex Sans", "Noto Sans TC", system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --f-display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0F181C; --surface: #17242A; --ink: #E2ECEA; --ink-2: #9CB0B2; --line: #2C3F47;
+    --accent: #56C4BA; --accent-soft: #173A3B; --shadow: none; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); line-height: 1.6; }
+main { max-width: 760px; margin: 0 auto; padding: 56px 16px 48px; }
+.eyebrow { font-family: var(--f-mono); font-size: 13px; letter-spacing: .08em; color: var(--accent); margin: 0 0 8px; }
+h1 { font-family: var(--f-display); font-size: clamp(30px, 6vw, 42px); line-height: 1.2; margin: 0 0 12px; }
+.lead { color: var(--ink-2); margin: 0 0 36px; }
+.cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+a.card { display: block; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; padding: 22px 22px 20px; box-shadow: var(--shadow); transition: border-color .15s, transform .15s; }
+a.card:hover, a.card:focus-visible { border-color: var(--accent); transform: translateY(-2px); outline: none; }
+.card h2 { font-family: var(--f-display); font-size: 22px; margin: 0 0 6px; }
+.card p { margin: 0 0 14px; color: var(--ink-2); font-size: 15px; }
+.go { font-family: var(--f-mono); font-size: 13px; color: var(--accent); }
+section.notes { margin-top: 40px; }
+section.notes h3 { font-size: 15px; margin: 0 0 10px; color: var(--ink-2); font-weight: 500; }
+ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+ul a { display: inline-block; font-size: 14px; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft);
+  color: var(--ink); text-decoration: none; }
+ul a:hover { color: var(--accent); }
+footer { margin-top: 48px; font-size: 13px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">OS CONCEPTS 10e · CH 1–5, 8</p>
+  <h1>作業系統復習</h1>
+  <p class="lead">Operating System Concepts 第 10 版，第 1–5、8 章的筆記、單字卡、測驗與考古題。</p>
+
+  <div class="cards">
+    <a class="card" href="作業系統復習站.html">
+      <h2>復習站</h2>
+      <p>章節筆記、單字卡、測驗、英中詞彙表，進度會記在這台裝置的瀏覽器。</p>
+      <span class="go">開始復習 →</span>
+    </a>
+    <a class="card" href="作業系統題庫.html">
+      <h2>考古題庫</h2>
+      <p>138 題歷屆考題與作業，附解答，可依章節、題型、考點篩選或隨機抽題。</p>
+      <span class="go">開始練習 →</span>
+    </a>
+  </div>
+
+  <section class="notes">
+    <h3>Markdown 筆記原檔</h3>
+    <ul>
+      <li><a href="notes/OS_Ch1_Introduction_筆記.md">Ch1 Introduction</a></li>
+      <li><a href="notes/OS_Ch2_Operating-System_Structures_筆記.md">Ch2 OS Structures</a></li>
+      <li><a href="notes/OS_Ch3_Processes_筆記.md">Ch3 Processes</a></li>
+      <li><a href="notes/OS_Ch4_Threads_Concurrency_筆記.md">Ch4 Threads</a></li>
+      <li><a href="notes/OS_Ch5_CPU_Scheduling_筆記.md">Ch5 CPU Scheduling</a></li>
+      <li><a href="notes/OS_Ch8_Deadlocks_筆記.md">Ch8 Deadlocks</a></li>
+    </ul>
+  </section>
+
+  <footer>投影片來源：暨南大學資管系 Mei-Ling Chiang 老師課程。</footer>
+</main>
+</body>
+</html>
