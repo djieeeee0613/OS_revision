@@ -74,6 +74,14 @@ button { cursor: pointer; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 13px; font-size: .9rem; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.exam-toggle { width: 100%; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; min-height: 44px; }
+.exam-toggle small { color: var(--ink-2); font-weight: 400; }
+.exam-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.exam-toggle[aria-pressed="true"] small { color: inherit; opacity: .85; }
+.final-only [data-prefinal] { display: none !important; }
+.exam-note { display: none; border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; margin: 16px 0; }
+.final-only .exam-note { display: block; }
+.exam-note button { margin-left: 6px; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field > span { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .controls { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: flex-end; margin-bottom: 24px; }
@@ -223,6 +231,7 @@ kbd { font-family: var(--f-mono); font-size: .76rem; border: 1px solid var(--lin
   <section id="v-home" data-view="home">
     <h1 class="view-title">各章進度</h1>
     <p class="lede">先讀筆記，再用單字卡記名詞、用測驗檢查觀念。進度只存在這台裝置的瀏覽器裡。</p>
+    <p><button class="btn btn-p" id="exam-home" type="button">讀期末考範圍筆記（5.4 – Ch 9）</button></p>
     <div class="ch-list" id="ch-list"></div>
     <div class="note-box">
       <p>單字卡的三種狀態借用了 process 的狀態名稱：<span class="st st-new">new</span> 還沒看過，<span class="st st-waiting">waiting</span> 還不熟，<span class="st st-ready">ready</span> 記得了。</p>
@@ -235,6 +244,7 @@ kbd { font-family: var(--f-mono); font-size: .76rem; border: 1px solid var(--lin
   <section id="v-notes" data-view="notes" hidden>
     <div class="notes-grid">
       <aside class="side">
+        <button class="btn exam-toggle" id="exam-toggle" type="button" aria-pressed="false"><span>只看期末考範圍</span><small>5.4 – Ch 9</small></button>
         <div class="chips" id="note-chips" role="group" aria-label="選擇章節"></div>
         <h2>本章段落</h2>
         <ul class="toc" id="toc"></ul>
@@ -18702,7 +18712,7 @@ const DATA = {"chapters":[{"n":1,"zh":"導論","en":"Introduction","sections":15
     const toc = $('#toc'), sel = $('#toc-select');
     toc.textContent = ''; sel.textContent = '';
     sel.append(el('option', { value: '', text: '跳到段落…' }));
-    $$('h2', art).forEach(h => {
+    Array.from($$('h2', art)).filter(h => !(store.exam && h.hasAttribute('data-prefinal'))).forEach(h => {
       const clone = h.cloneNode(true); $$('.tg', clone).forEach(x => x.remove());
       const label = clone.textContent.trim();
       const b = el('button', { type: 'button', text: label });
@@ -18718,6 +18728,40 @@ const DATA = {"chapters":[{"n":1,"zh":"導論","en":"Introduction","sections":15
     if (h) h.scrollIntoView({ block: 'start' });
     e.target.value = '';
   });
+  // ── final-exam scope: 5.4 through Ch 9 ──
+  const inExam = n => n >= 5 && n <= 9;
+  (function markBeforeExam() {
+    const art = $('.note[data-ch="5"]');
+    if (!art) return;
+    let on = false, done = false, first = null;
+    Array.from(art.children).forEach(n => {
+      if (n.tagName === 'H2' && !done) {
+        if (/^\s*5\.4/.test(n.textContent)) done = true; else on = true;
+      }
+      if (on && !done) { n.setAttribute('data-prefinal', ''); if (!first) first = n; }
+    });
+    if (first) {
+      const note = el('div', { class: 'exam-note' }, [
+        el('span', { text: '期末考範圍從 5.4 開始，5.1–5.3 已先隱藏。' }),
+        (() => { const b = el('button', { class: 'btn', type: 'button', text: '顯示全部' }); b.addEventListener('click', () => setExam(false)); return b; })()
+      ]);
+      art.insertBefore(note, first);
+    }
+  })();
+  function applyExam() {
+    const on = !!store.exam;
+    document.body.classList.toggle('final-only', on);
+    $('#exam-toggle').setAttribute('aria-pressed', String(on));
+    Array.from($$('.chip', $('#note-chips'))).forEach(c => { c.hidden = on && !inExam(Number(c.dataset.v)); });
+  }
+  function setExam(on) {
+    store.exam = on; save(); applyExam();
+    setChapter(on && !inExam(noteCh) ? 5 : noteCh, true);
+  }
+  $('#exam-toggle').addEventListener('click', () => setExam(!store.exam));
+  $('#exam-home').addEventListener('click', () => { store.exam = true; save(); applyExam(); setChapter(5); show('notes'); });
+  if (store.exam && !inExam(noteCh)) noteCh = 5;
+  applyExam();
   setChapter(noteCh);
 
   // ── flashcards ──
