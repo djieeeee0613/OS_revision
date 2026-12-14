@@ -1,6 +1,6 @@
 # OS_revision
 
-作業系統（Operating System Concepts, 10th ed.）第 1–6、8 章的復習資料。
+作業系統（Operating System Concepts, 10th ed.）第 1–9 章的復習資料。
 
 網站（GitHub Pages）：https://djieeeee0613.github.io/OS_revision/
 
@@ -15,4 +15,6 @@
   - Ch4 Threads & Concurrency
   - Ch5 CPU Scheduling
   - Ch6 Synchronization Tools
+  - Ch7 Synchronization Examples
   - Ch8 Deadlocks
+  - Ch9 Main Memory
