@@ -90,6 +90,12 @@ table.freq td.n{font-variant-numeric:tabular-nums;font-weight:700;color:var(--re
 .btn{border:1px solid var(--green);background:var(--sheet);color:var(--green);padding:6px 14px;border-radius:4px;cursor:pointer;font-weight:500}
 .btn.solid{background:var(--green);color:var(--sheet)}
 .btn.red{border-color:var(--red);color:var(--red)}
+.final-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding-block:14px 4px}
+.final-strip b{font-family:var(--f-display);font-size:17px;margin-right:4px}
+.final-strip .btn{min-height:40px;display:inline-flex;align-items:center;text-decoration:none}
+.final-strip .back{margin-left:auto}
+.final-msg{font-size:14px;color:var(--muted);padding-bottom:4px}
+.final-msg:empty{display:none}
 .count{font-size:13px;color:var(--muted)}
 .count b{color:var(--ink);font-variant-numeric:tabular-nums}
 
@@ -175,6 +181,13 @@ details.ans[open] summary{margin-bottom:6px}
 </div></nav>
 
 <main>
+<div class="wrap final-strip" role="group" aria-label="期末考準備">
+  <b>期末考準備</b>
+  <button class="btn solid" type="button" data-final="past">歷屆期末考卷</button>
+  <button class="btn" type="button" data-final="range">期末範圍題目（Ch5–Ch9）</button>
+  <a class="btn back" href="作業系統復習站.html#notes">← 回復習站筆記</a>
+</div>
+<div class="wrap final-msg" id="finalMsg" role="status"></div>
 <section class="view wrap" id="view-stats"></section>
 <section class="view wrap" id="view-bank" hidden>
   <div class="filters">
@@ -1149,9 +1162,31 @@ document.getElementById("btnReset").onclick=()=>{F.src.clear();F.ch.clear();F.ty
 document.getElementById("pNext").onclick=nextPractice;
 document.getElementById("pShow").onclick=()=>{const d=document.querySelector("#pCard details");if(d)d.open=true};
 
+/* ---------- final-exam shortcuts ---------- */
+const FINAL_SRC=Object.keys(SRC).filter(k=>SRC[k].kind==="期末考");
+const FINAL_CH=["c5","c6","c8","c9"];
+function showFinal(mode){
+  F.src.clear();F.ch.clear();F.type.clear();F.topic.clear();F.q="";F.unknown=false;
+  const msg=document.getElementById("finalMsg");
+  if(mode==="past"){
+    FINAL_SRC.forEach(k=>F.src.add(k));
+    msg.textContent="資料夾裡的期末考卷只有 "+FINAL_SRC.map(k=>SRC[k].label+"（"+SRC[k].date+"）").join("、")+"。當年的期末還考了 Ch10，今年範圍是 5.4 到 Ch9，Ch10 的題目可以跳過。";
+  }else{
+    FINAL_CH.forEach(k=>F.ch.add(k));
+    msg.textContent="所有來源中 Ch5、Ch6–7、Ch8、Ch9 的題目。Ch5 的題目也包含 5.1–5.3（排程演算法、Gantt 圖），考前可以一起練。";
+  }
+  renderFilters();setView("bank");
+}
+document.querySelector(".final-strip").addEventListener("click",e=>{const b=e.target.closest("[data-final]");if(b)showFinal(b.dataset.final)});
+document.getElementById("btnReset").addEventListener("click",()=>{document.getElementById("finalMsg").textContent=""});
+
 renderStats();renderFilters();
-const startView=(["stats","bank","practice"].includes(location.hash.slice(1))?location.hash.slice(1):null)||store.get("os-view","stats");
+const h0=location.hash.slice(1);
+if(h0==="final"||h0==="final-past"){showFinal(h0==="final"?"range":"past");}
+else{
+const startView=(["stats","bank","practice"].includes(h0)?h0:null)||store.get("os-view","stats");
 setView(startView);
+}
 </script>
 
 </body>

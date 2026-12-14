@@ -76,6 +76,7 @@ button { cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .exam-toggle { width: 100%; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; min-height: 44px; }
 .exam-toggle small { color: var(--ink-2); font-weight: 400; }
+a.exam-toggle { text-decoration: none; color: inherit; }
 .exam-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .exam-toggle[aria-pressed="true"] small { color: inherit; opacity: .85; }
 .final-only [data-prefinal] { display: none !important; }
@@ -245,6 +246,7 @@ kbd { font-family: var(--f-mono); font-size: .76rem; border: 1px solid var(--lin
     <div class="notes-grid">
       <aside class="side">
         <button class="btn exam-toggle" id="exam-toggle" type="button" aria-pressed="false"><span>只看期末考範圍</span><small>5.4 – Ch 9</small></button>
+        <a class="btn exam-toggle" id="bank-link" href="作業系統題庫.html"><span>考古題庫</span><small>→</small></a>
         <div class="chips" id="note-chips" role="group" aria-label="選擇章節"></div>
         <h2>本章段落</h2>
         <ul class="toc" id="toc"></ul>
@@ -18748,8 +18750,12 @@ const DATA = {"chapters":[{"n":1,"zh":"導論","en":"Introduction","sections":15
       art.insertBefore(note, first);
     }
   })();
+  const bankBase = (location.protocol === 'file:' || /github\.io$/.test(location.hostname)) ? '' : 'https://djieeeee0613.github.io/OS_revision/';
   function applyExam() {
     const on = !!store.exam;
+    const link = $('#bank-link');
+    link.href = bankBase + '作業系統題庫.html' + (on ? '#final' : '');
+    link.firstChild.textContent = on ? '期末範圍考古題' : '考古題庫';
     document.body.classList.toggle('final-only', on);
     $('#exam-toggle').setAttribute('aria-pressed', String(on));
     Array.from($$('.chip', $('#note-chips'))).forEach(c => { c.hidden = on && !inExam(Number(c.dataset.v)); });
