@@ -7,7 +7,7 @@
 > - 標示「📌 投影片例子」者出自投影片；標示「💡 補充例子」或「💡 補充」者是為了幫助理解另外加的比喻、說明或計算練習，不在投影片內。
 > - 標示「⚠️」者是投影片中疑似筆誤或需要留意的地方。
 > - 投影片 PDF 中的部分符號（≤、→、×、Δ、Σ）沒有被抽出文字，本筆記依投影片圖片補上。
-> - **本章是期末考範圍**。最常考的是：**demand paging 的 EAT 計算**、**FIFO／OPT／LRU 的 page fault 追蹤**、**Belady's anomaly**、**second-chance**、**thrashing 與 working set**。頁面置換的追蹤表都用程式重新模擬驗證過。
+> - **本章只考到 10.4.4**（10.1 Background、10.2 Demand Paging、10.3 Copy-on-Write、10.4.1–10.4.4 Basic／FIFO／OPT／LRU）。最常考的是：**demand paging 的 EAT 計算**、**FIFO／OPT／LRU 的 page fault 追蹤**、**Belady's anomaly**。10.4.5 以後（second-chance、frame 配置、thrashing 等）不在期末範圍。頁面置換的追蹤表都用程式重新模擬驗證過。
 
 ---
 

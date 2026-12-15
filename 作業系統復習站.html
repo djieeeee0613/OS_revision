@@ -232,7 +232,7 @@ kbd { font-family: var(--f-mono); font-size: .76rem; border: 1px solid var(--lin
   <section id="v-home" data-view="home">
     <h1 class="view-title">各章進度</h1>
     <p class="lede">先讀筆記，再用單字卡記名詞、用測驗檢查觀念。進度只存在這台裝置的瀏覽器裡。</p>
-    <p><button class="btn btn-p" id="exam-home" type="button">讀期末考範圍筆記（5.4 – Ch 10）</button></p>
+    <p><button class="btn btn-p" id="exam-home" type="button">讀期末考範圍筆記（Ch 6、7、9、10）</button></p>
     <div class="ch-list" id="ch-list"></div>
     <div class="note-box">
       <p>單字卡的三種狀態借用了 process 的狀態名稱：<span class="st st-new">new</span> 還沒看過，<span class="st st-waiting">waiting</span> 還不熟，<span class="st st-ready">ready</span> 記得了。</p>
@@ -245,7 +245,7 @@ kbd { font-family: var(--f-mono); font-size: .76rem; border: 1px solid var(--lin
   <section id="v-notes" data-view="notes" hidden>
     <div class="notes-grid">
       <aside class="side">
-        <button class="btn exam-toggle" id="exam-toggle" type="button" aria-pressed="false"><span>只看期末考範圍</span><small>5.4 – Ch 10</small></button>
+        <button class="btn exam-toggle" id="exam-toggle" type="button" aria-pressed="false"><span>只看期末考範圍</span><small>Ch 6、7、9、10</small></button>
         <a class="btn exam-toggle" id="bank-link" href="作業系統題庫.html"><span>考古題庫</span><small>→</small></a>
         <div class="chips" id="note-chips" role="group" aria-label="選擇章節"></div>
         <h2>本章段落</h2>
@@ -18538,7 +18538,7 @@ logical address 的 <strong>p</strong> 經過 <strong>hash function</strong> 得
 <li>標示「<span class="tg tg-s">投影片例子</span>」者出自投影片；標示「<span class="tg tg-x">補充例子</span>」或「<span class="tg tg-x">補充</span>」者是為了幫助理解另外加的比喻、說明或計算練習，不在投影片內。</li>
 <li>標示「<span class="tg tg-w">留意</span>」者是投影片中疑似筆誤或需要留意的地方。</li>
 <li>投影片 PDF 中的部分符號（≤、→、×、Δ、Σ）沒有被抽出文字，本筆記依投影片圖片補上。</li>
-<li><strong>本章是期末考範圍</strong>。最常考的是：<strong>demand paging 的 EAT 計算</strong>、<strong>FIFO／OPT／LRU 的 page fault 追蹤</strong>、<strong>Belady&#39;s anomaly</strong>、<strong>second-chance</strong>、<strong>thrashing 與 working set</strong>。頁面置換的追蹤表都用程式重新模擬驗證過。</li>
+<li><strong>本章只考到 10.4.4</strong>（10.1 Background、10.2 Demand Paging、10.3 Copy-on-Write、10.4.1–10.4.4 Basic／FIFO／OPT／LRU）。最常考的是：<strong>demand paging 的 EAT 計算</strong>、<strong>FIFO／OPT／LRU 的 page fault 追蹤</strong>、<strong>Belady&#39;s anomaly</strong>。10.4.5 以後（second-chance、frame 配置、thrashing 等）不在期末範圍。頁面置換的追蹤表都用程式重新模擬驗證過。</li>
 </ul>
 </blockquote>
 <hr>
@@ -21666,7 +21666,7 @@ const DATA = {"chapters":[{"n":1,"zh":"導論","en":"Introduction","sections":15
   function renderHome() {
     const host = $('#ch-list');
     host.textContent = '';
-    CH.forEach(c => {
+    CH.filter(c => scoped(c.n)).forEach(c => {
       const cards = allCards.filter(x => x.c === c.n);
       const ready = cards.filter(x => store.cards[x.id] === 'r').length;
       const qs = DATA.quiz.filter(q => q.c === c.n);
@@ -21724,24 +21724,38 @@ const DATA = {"chapters":[{"n":1,"zh":"導論","en":"Introduction","sections":15
     if (h) h.scrollIntoView({ block: 'start' });
     e.target.value = '';
   });
-  // ── final-exam scope: 5.4 through Ch 10 ──
-  const inExam = n => n >= 5 && n <= 10;
-  (function markBeforeExam() {
-    const art = $('.note[data-ch="5"]');
+  // ── final-exam scope: Ch 6, 7, 9, 10 (Ch 10 only through 10.4.4) ──
+  const EXAM_CH = [6, 7, 9, 10];
+  const inExam = n => EXAM_CH.indexOf(n) >= 0;
+  const scoped = n => !store.exam || inExam(n);
+  let examReady = false;
+  (function markOutOfScope() {
+    const art = $('.note[data-ch="10"]');
     if (!art) return;
-    let on = false, done = false, first = null;
+    const out = n => n.setAttribute('data-prefinal', '');
+    const txt = n => n.textContent.trim();
+    let first = null, inRange = false, sec = '', sub = '';
     Array.from(art.children).forEach(n => {
-      if (n.tagName === 'H2' && !done) {
-        if (/^\s*5\.4/.test(n.textContent)) done = true; else on = true;
-      }
-      if (on && !done) { n.setAttribute('data-prefinal', ''); if (!first) first = n; }
+      const t = txt(n);
+      if (n.tagName === 'H2') { sec = t; sub = ''; }
+      if (n.tagName === 'H3') sub = t;
+      if (n.tagName === 'H3' && /^10\.4\.5/.test(t)) inRange = true;
+      if (n.tagName === 'H2' && /^計算與追蹤題整理/.test(t)) inRange = false;
+      if (inRange) { out(n); if (!first) first = n; return; }
+      const rows = re => $$('tr', n).forEach(tr => { if (re.test(tr.textContent)) out(tr); });
+      if (/^計算與追蹤題整理/.test(sec) && /^(5|6|7|8|9|10)\./.test(sub)) out(n);
+      else if (/^重點整理/.test(sec)) {
+        if (/^本章主線/.test(sub)) rows(/Frame allocation|Thrashing|Working set|Kernel memory/);
+        else if (/^頁面置換演算法比較/.test(sub)) rows(/Additional|Second-chance|Enhanced|LFU|MFU/);
+        else if (/^必背結論/.test(sub)) $$('li', n).forEach((li, i) => { if (i >= 10) out(li); });
+      } else if (/^容易混淆/.test(sec)) {
+        rows(/Reference bit vs|Second-chance vs|LFU vs|Equal vs|Global vs|Thrashing vs|Locality vs|Working set vs|Buddy|Prepaging|Paging vs\. Memory|TLB hit/);
+      } else if (/^英中詞彙總表/.test(sec)) out(n);
     });
     if (first) {
-      const note = el('div', { class: 'exam-note' }, [
-        el('span', { text: '期末考範圍從 5.4 開始，5.1–5.3 已先隱藏。' }),
-        (() => { const b = el('button', { class: 'btn', type: 'button', text: '顯示全部' }); b.addEventListener('click', () => setExam(false)); return b; })()
-      ]);
-      art.insertBefore(note, first);
+      const b = el('button', { class: 'btn', type: 'button', text: '顯示全部' });
+      b.addEventListener('click', () => setExam(false));
+      art.insertBefore(el('div', { class: 'exam-note' }, [el('span', { text: '期末考只考到 10.4.4（LRU Page Replacement），10.4.5 之後已先隱藏。' }), b]), first);
     }
   })();
   const bankBase = (location.protocol === 'file:' || /github\.io$/.test(location.hostname)) ? '' : 'https://djieeeee0613.github.io/OS_revision/';
@@ -21752,15 +21766,22 @@ const DATA = {"chapters":[{"n":1,"zh":"導論","en":"Introduction","sections":15
     link.firstChild.textContent = on ? '期末範圍考古題' : '考古題庫';
     document.body.classList.toggle('final-only', on);
     $('#exam-toggle').setAttribute('aria-pressed', String(on));
-    Array.from($$('.chip', $('#note-chips'))).forEach(c => { c.hidden = on && !inExam(Number(c.dataset.v)); });
+    ['#note-chips', '#fc-ch', '#qz-ch', '#g-ch'].forEach(h => {
+      Array.from($$('.chip', $(h))).forEach(c => { c.hidden = on && c.dataset.v !== '0' && !inExam(Number(c.dataset.v)); });
+    });
+    if (!examReady) return;
+    qz.chs = new Set(DATA.chapters.map(c => c.n).filter(scoped));
+    if (fc.ch && !scoped(fc.ch)) fc.ch = 0;
+    if (g.ch && !scoped(g.ch)) g.ch = 0;
+    fcSync(); qzSync(); gSync(); buildDeck(); renderGloss(); renderHome(); updateRedo();
   }
   function setExam(on) {
     store.exam = on; save(); applyExam();
-    setChapter(on && !inExam(noteCh) ? 5 : noteCh, true);
+    setChapter(on && !inExam(noteCh) ? 6 : noteCh, true);
   }
   $('#exam-toggle').addEventListener('click', () => setExam(!store.exam));
-  $('#exam-home').addEventListener('click', () => { store.exam = true; save(); applyExam(); setChapter(5); show('notes'); });
-  if (store.exam && !inExam(noteCh)) noteCh = 5;
+  $('#exam-home').addEventListener('click', () => { setExam(true); show('notes'); });
+  if (store.exam && !inExam(noteCh)) noteCh = 6;
   applyExam();
   setChapter(noteCh);
 
@@ -21775,7 +21796,7 @@ const DATA = {"chapters":[{"n":1,"zh":"導論","en":"Introduction","sections":15
   $('#fc-shuffle').addEventListener('click', buildDeck);
 
   function pool() {
-    return allCards.filter(c => (fc.ch === 0 || c.c === fc.ch) && (fc.type === 'all' || c.kind === fc.type));
+    return allCards.filter(c => (fc.ch === 0 ? scoped(c.c) : c.c === fc.ch) && (fc.type === 'all' || c.kind === fc.type));
   }
   function buildDeck() {
     let p = pool();
@@ -21870,7 +21891,7 @@ const DATA = {"chapters":[{"n":1,"zh":"導論","en":"Introduction","sections":15
     return out;
   }
   function updateRedo() {
-    const wrong = DATA.quiz.filter(q => store.quiz[q.id] === 0).length;
+    const wrong = DATA.quiz.filter(q => scoped(q.c) && store.quiz[q.id] === 0).length;
     const b = $('#qz-redo'); b.hidden = wrong === 0; b.textContent = '只練上次答錯的觀念題（' + wrong + ' 題）';
   }
   updateRedo();
@@ -21891,7 +21912,7 @@ const DATA = {"chapters":[{"n":1,"zh":"導論","en":"Introduction","sections":15
     startQuiz(list);
   });
   $('#qz-redo').addEventListener('click', () => {
-    const ids = new Set(DATA.quiz.filter(q => store.quiz[q.id] === 0).map(q => q.id));
+    const ids = new Set(DATA.quiz.filter(q => scoped(q.c) && store.quiz[q.id] === 0).map(q => q.id));
     startQuiz(shuffle(conceptQs(new Set(DATA.chapters.map(c => c.n))).filter(q => ids.has(q.id))));
   });
 
@@ -21987,11 +22008,11 @@ const DATA = {"chapters":[{"n":1,"zh":"導論","en":"Introduction","sections":15
   // ── glossary ──
   const g = { ch: 0, q: '' };
   chapterChips($('#g-ch'), true);
-  chipGroup($('#g-ch'), () => g.ch, v => { g.ch = Number(v); renderGloss(); });
+  const gSync = chipGroup($('#g-ch'), () => g.ch, v => { g.ch = Number(v); renderGloss(); });
   $('#g-search').addEventListener('input', e => { g.q = e.target.value.trim().toLowerCase(); renderGloss(); });
   function renderGloss() {
     const tb = $('#g-table tbody'); tb.textContent = '';
-    const rows = terms.filter(t => (g.ch === 0 || t.c === g.ch) && (!g.q || (t.en + ' ' + t.zh + ' ' + (t.n || '')).toLowerCase().indexOf(g.q) >= 0))
+    const rows = terms.filter(t => (g.ch === 0 ? scoped(t.c) : t.c === g.ch) && (!g.q || (t.en + ' ' + t.zh + ' ' + (t.n || '')).toLowerCase().indexOf(g.q) >= 0))
       .sort((a, b) => a.en.toLowerCase() < b.en.toLowerCase() ? -1 : 1);
     const frag = document.createDocumentFragment();
     rows.forEach(t => frag.append(el('tr', {}, [el('td', { text: t.en }), el('td', { text: t.zh }), el('td', { text: t.n || '' }), el('td', { text: 'Ch ' + t.c })])));
@@ -22015,6 +22036,7 @@ const DATA = {"chapters":[{"n":1,"zh":"導論","en":"Introduction","sections":15
     }
   });
 
+  examReady = true; applyExam();
   show(location.hash.slice(1) || 'home', false);
 })();
 </script>
