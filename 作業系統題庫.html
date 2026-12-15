@@ -184,7 +184,7 @@ details.ans[open] summary{margin-bottom:6px}
 <div class="wrap final-strip" role="group" aria-label="期末考準備">
   <b>期末考準備</b>
   <button class="btn solid" type="button" data-final="past">歷屆期末考卷</button>
-  <button class="btn" type="button" data-final="range">期末範圍題目（Ch5–Ch9）</button>
+  <button class="btn" type="button" data-final="range">期末範圍題目（Ch5–Ch10）</button>
   <a class="btn back" href="作業系統復習站.html#notes">← 回復習站筆記</a>
 </div>
 <div class="wrap final-msg" id="finalMsg" role="status"></div>
@@ -1164,16 +1164,16 @@ document.getElementById("pShow").onclick=()=>{const d=document.querySelector("#p
 
 /* ---------- final-exam shortcuts ---------- */
 const FINAL_SRC=Object.keys(SRC).filter(k=>SRC[k].kind==="期末考");
-const FINAL_CH=["c5","c6","c8","c9"];
+const FINAL_CH=["c5","c6","c8","c9","c10"];
 function showFinal(mode){
   F.src.clear();F.ch.clear();F.type.clear();F.topic.clear();F.q="";F.unknown=false;
   const msg=document.getElementById("finalMsg");
   if(mode==="past"){
     FINAL_SRC.forEach(k=>F.src.add(k));
-    msg.textContent="資料夾裡的期末考卷只有 "+FINAL_SRC.map(k=>SRC[k].label+"（"+SRC[k].date+"）").join("、")+"。當年的期末還考了 Ch10，今年範圍是 5.4 到 Ch9，Ch10 的題目可以跳過。";
+    msg.textContent="資料夾裡的期末考卷只有 "+FINAL_SRC.map(k=>SRC[k].label+"（"+SRC[k].date+"）").join("、")+"。今年範圍是 5.4 到 Ch10，這份考卷的 Ch6–Ch10 題目都在範圍內。";
   }else{
     FINAL_CH.forEach(k=>F.ch.add(k));
-    msg.textContent="所有來源中 Ch5、Ch6–7、Ch8、Ch9 的題目。Ch5 的題目也包含 5.1–5.3（排程演算法、Gantt 圖），考前可以一起練。";
+    msg.textContent="所有來源中 Ch5、Ch6–7、Ch8、Ch9、Ch10 的題目。Ch5 的題目也包含 5.1–5.3（排程演算法、Gantt 圖），考前可以一起練。";
   }
   renderFilters();setView("bank");
 }
